@@ -1,0 +1,93 @@
+/* ===========================================================
+   GAAG — Gestalt Architectural Practice
+   Shared styles for all pages
+   =========================================================== */
+
+:root{
+  --paper:#ffffff;
+  --ink:#0b0b0b;
+  --ink-soft:#1a1a1a;
+  --muted:#8a8a8a;
+  --line:rgba(0,0,0,0.12);
+  --dark:#0c0c0c;
+  --dark-soft:#161616;
+  --font:"Moderustic","Helvetica Neue",Arial,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font);
+  background:var(--paper);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none;}
+
+/* ---------- Fixed header ---------- */
+.site-header{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  display:flex;justify-content:space-between;align-items:flex-start;
+  padding:28px 40px;pointer-events:none;
+}
+.site-header a,.site-header button{pointer-events:auto;}
+
+.brand{display:flex;align-items:flex-start;gap:24px;}
+.logo{display:inline-flex;height:40px;}
+.logo img{height:100%;width:auto;display:block;}
+.brand-sub{
+  font-weight:700;font-size:11px;line-height:1.3;letter-spacing:.6px;
+  text-transform:uppercase;color:var(--ink-soft);margin-top:6px;
+}
+
+.main-nav{text-align:left;font-weight:600;font-size:14px;letter-spacing:.5px;
+  text-transform:uppercase;line-height:1.75;}
+.main-nav a{display:block;opacity:.92;transition:opacity .2s var(--ease);}
+.main-nav a:hover{opacity:.45;}
+.main-nav a.active{opacity:.4;}
+.main-nav .cta{margin-top:12px;text-decoration:underline;text-underline-offset:3px;}
+
+/* header variant on dark pages */
+.theme-dark{background:var(--dark);color:#fff;}
+.theme-dark .logo img{filter:invert(1);}
+.theme-dark .brand-sub{color:#cfcfcf;}
+.theme-dark .main-nav a{color:#fff;}
+
+
+/* ---------- Generic content pages ---------- */
+.page{min-height:100vh;padding:200px 40px 120px;}
+.page.theme-dark{background:var(--dark);color:#fff;}
+
+.section{max-width:1320px;margin:0 auto;border-top:1px solid var(--line);
+  display:grid;grid-template-columns:160px 1fr 1fr;gap:24px;padding:40px 0;}
+.theme-dark .section{border-top-color:rgba(255,255,255,0.16);}
+.section .label{font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);}
+.theme-dark .section .label{color:#9a9a9a;}
+.section h2{font-size:15px;font-weight:700;text-transform:uppercase;line-height:1.5;letter-spacing:.3px;}
+.section p{font-size:15px;line-height:1.55;color:var(--ink-soft);margin-top:14px;}
+.theme-dark .section p{color:#d7d7d7;}
+.section .big{font-size:clamp(34px,5vw,68px);font-weight:400;line-height:1.02;letter-spacing:-1px;}
+
+.lead{max-width:1320px;margin:0 auto 10px;font-size:clamp(20px,2.4vw,30px);
+  line-height:1.3;font-weight:400;letter-spacing:-.3px;}
+
+/* ---------- Footer ---------- */
+.site-footer{padding:60px 40px 40px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;
+  font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);}
+.theme-dark .site-footer{border-top-color:rgba(255,255,255,0.16);color:#9a9a9a;}
+.site-footer a:hover{color:var(--ink);}
+.theme-dark .site-footer a:hover{color:#fff;}
+
+/* ---------- Responsive ---------- */
+@media (max-width:760px){
+  .site-header{padding:18px 20px;flex-direction:row;}
+  .logo{font-size:38px;}
+  .brand{gap:14px;}
+  .brand-sub{display:none;}
+  .main-nav{font-size:12px;line-height:1.6;}
+  .page{padding:140px 20px 80px;}
+  .section{grid-template-columns:1fr;gap:8px;padding:28px 0;}
+}

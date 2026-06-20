@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAAG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Moderustic:wght@300..800&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{background:#fff;overflow-x:hidden;}
+  body{font-family:"Moderustic","Helvetica Neue",Arial,sans-serif;color:#0b0b0b;}
+  .spacer{width:1px;}
+
+  /* fixed header */
+  .hud{position:fixed;inset:0;z-index:1000;pointer-events:none;}
+  .hud a{pointer-events:auto;}
+  .logo{position:fixed;color:#0b0b0b;}
+  .logo img{position:absolute;left:0;top:0;height:100%;width:auto;display:block;will-change:opacity,transform;}
+  .logo .logo-mark{aspect-ratio:1;transform-origin:left center;}
+  .logo .logo-word{transform-origin:left center;}
+
+  .subtitle{position:fixed;font-weight:700;text-transform:uppercase;line-height:1.25;color:#1a1a1a;}
+  nav{position:fixed;text-align:left;font-weight:600;text-transform:uppercase;line-height:1.7;color:#0b0b0b;}
+  nav a{display:block;color:#0b0b0b;text-decoration:none;}
+  nav a:hover{opacity:.5;}
+  nav .gap{height:2px;}
+  nav .cta{text-decoration:underline;text-underline-offset:2px;}
+  .giving{position:fixed;font-weight:700;text-transform:uppercase;line-height:1.4;color:#0b0b0b;}
+  .giving b{font-weight:800;display:block;}
+
+  /* parallax photos (real images) */
+  .photo{position:fixed;overflow:hidden;background-size:cover;background-position:center;will-change:top;}
+
+  /* fixed white masks the photos emerge from */
+  .mask{position:fixed;background:#fff;}
+
+  .end-hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1001;
+    font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:#0b0b0b;opacity:.6;}
+</style>
+</head>
+<body>
+<div class="spacer" id="spacer"></div>
+
+<div class="hud">
+  <a href="index.html" class="logo" id="logo" aria-label="GAAG">
+    <img class="logo-mark" id="logoMark" src="assets/mark.svg" alt="">
+    <img class="logo-word" id="logoWord" src="assets/logo.svg" alt="GAAG">
+  </a>
+  <div class="subtitle" id="subtitle">Gestalt<br>Architectural Practice</div>
+  <nav id="nav">
+    <a href="index.html">Main</a>
+    <a href="about.html">About</a>
+    <a href="careers.html">Careers</a>
+    <div class="gap"></div>
+    <a href="contact.html" class="cta">Get in touch</a>
+  </nav>
+  <div class="giving" id="giving"><b>Giving</b>Purpose, function &amp; meaning to the space</div>
+</div>
+
+<div class="end-hint">Scroll ↓</div>
+
+<script>
+const REF = 1728;
+const S = [0,600,1200,1800,2400,3000,3600,4200,4491];
+const SCROLL_MAX = 4491;
+const BASE = 'https://i-p.rmcdn.net/6725ce30104c2425638de75b/5084892/';
+
+/* real photos: x constant, w/h fixed, yk = measured y-keyframes aligned to S */
+const photos = [
+  {x:678, w:126, h:190, img:'image-0cc87255-0dd4-440d-b7c3-d6526650fdd1.jpg', yk:[647,182,173,173,173,173,173,173,173]},
+  {x:499, w:255, h:172, img:'image-b49dbcbf-367b-4a1a-9593-d38b77d301ee.jpg', yk:[673,391,97,97,97,97,97,97,97]},
+  {x:147, w:255, h:186, img:'image-c9c5999f-324f-41ee-ab3c-7d07ee6edd26.jpg', yk:[915,738,331,212,212,212,212,212,212]},
+  {x:650, w:212, h:233, img:'image-e37bd30c-f7ae-446a-8ab6-409817ea3773.jpg', yk:[1132,1112,1055,959,825,653,449,271,198]},
+  {x:650, w:134, h:201, img:'image-0b43cbe8-04b2-4f32-b600-c611dc6ca50f.jpg', yk:[1164,1162,1155,1144,1130,1110,1087,1059,1044]},
+  {x:192, w:142, h:177, img:'image-1b2fde53-cc1f-444e-b26b-8b2219cedb45.jpg', yk:[1297,1295,1289,1278,1263,1244,1221,1193,1178]},
+  {x:269, w:277, h:202, img:'image-2f74951a-3b1d-4194-9d54-9c9250b01e7e.jpg', yk:[1346,1243,934,489,213,141,141,141,141]},
+  {x:147, w:228, h:86,  img:'image-64fc01ab-c739-41ee-b14b-54d896ae820a.jpg', yk:[1529,1475,1313,1042,718,493,377,359,359]},
+  {x:591, w:163, h:161, img:'image-8e89b825-fb87-49c1-96bc-328930bc5de5.jpg', yk:[1529,1465,1271,947,558,285,143,119,119]},
+];
+
+/* fixed white masks the photos emerge from (measured) */
+const masks = [
+  {x:499, y:681, w:289, h:185, z:306},
+  {x:677, y:704, w:148, h:203, z:309},
+  {x:134, y:919, w:280, h:200, z:303},
+];
+
+const stage = document.body;
+const pnodes = [], mnodes = [];
+
+photos.forEach((p, i) => {
+  const d = document.createElement('div');
+  d.className = 'photo';
+  d.style.zIndex = 10 + i;
+  d.style.backgroundImage = 'url("' + BASE + p.img + '")';
+  stage.appendChild(d);
+  pnodes.push(d);
+});
+masks.forEach(m => {
+  const d = document.createElement('div');
+  d.className = 'mask';
+  d.style.zIndex = m.z;
+  mnodes.push(d);
+  stage.appendChild(d);
+});
+
+function yAt(p, s){
+  if(s<=S[0]) return p.yk[0];
+  if(s>=S[S.length-1]) return p.yk[S.length-1];
+  for(let k=0;k<S.length-1;k++){
+    if(s>=S[k] && s<=S[k+1]){
+      const t=(s-S[k])/(S[k+1]-S[k]);
+      return p.yk[k] + (p.yk[k+1]-p.yk[k])*t;
+    }
+  }
+  return p.yk[0];
+}
+
+let f = 1;
+function layout(){
+  f = window.innerWidth / REF;
+  document.getElementById('spacer').style.height = (SCROLL_MAX*f + window.innerHeight) + 'px';
+
+  const logo=document.getElementById('logo');
+  const LH=96;                    // logo height at REF
+  const LW=LH*3.221;              // wordmark aspect ratio
+  logo.style.left=(50*f)+'px'; logo.style.top=(44*f)+'px';
+  logo.style.height=(LH*f)+'px'; logo.style.width=(LW*f)+'px';
+  const sub=document.getElementById('subtitle');
+  sub.style.left=(505*f)+'px'; sub.style.top=(58*f)+'px'; sub.style.fontSize=(13*f)+'px'; sub.style.letterSpacing=(0.4*f)+'px';
+  const nav=document.getElementById('nav');
+  nav.style.left=(1519*f)+'px'; nav.style.top=(54*f)+'px'; nav.style.fontSize=(16*f)+'px'; nav.style.letterSpacing=(0.4*f)+'px';
+  const giv=document.getElementById('giving');
+  giv.style.left=(1033*f)+'px'; giv.style.top=(773*f)+'px'; giv.style.fontSize=(16*f)+'px'; giv.style.letterSpacing=(0.4*f)+'px';
+
+  photos.forEach((p,i)=>{ const d=pnodes[i]; d.style.left=(p.x*f)+'px'; d.style.width=(p.w*f)+'px'; d.style.height=(p.h*f)+'px'; });
+  masks.forEach((m,i)=>{ const d=mnodes[i]; d.style.left=(m.x*f)+'px'; d.style.top=(m.y*f)+'px'; d.style.width=(m.w*f)+'px'; d.style.height=(m.h*f)+'px'; });
+  render();
+}
+
+let target=window.scrollY, cur=window.scrollY;
+window.addEventListener('scroll',()=>{ target=window.scrollY; },{passive:true});
+
+const markEl=document.getElementById('logoMark');
+const wordEl=document.getElementById('logoWord');
+function render(){
+  const sRef = cur / Math.max(f,0.0001);
+  photos.forEach((p,i)=>{ pnodes[i].style.top = (yAt(p,sRef)*f) + 'px'; });
+  // logo morph tied to scroll (0..620): circumpunct mark -> GAAG wordmark
+  const p = Math.max(0, Math.min(1, sRef/620));
+  markEl.style.opacity = Math.max(0, 1 - p*1.7).toFixed(3);
+  markEl.style.transform = 'scale(' + (1 + p*0.45).toFixed(3) + ')';
+  wordEl.style.opacity = Math.max(0, Math.min(1, (p-0.22)/0.55)).toFixed(3);
+}
+function frame(){
+  cur += (target-cur)*0.16;
+  if(Math.abs(target-cur)<0.1) cur=target;
+  render();
+  requestAnimationFrame(frame);
+}
+layout();
+window.addEventListener('resize', layout);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
